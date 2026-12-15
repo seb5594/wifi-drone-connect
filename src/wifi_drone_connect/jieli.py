@@ -156,8 +156,9 @@ class JieliCamera:
                 local = writer.get_extra_info("sockname")[0]
                 for port in (VIDEO_PORT, JPEG_PORT):
                     receiver = VideoPackets(host, images, port)
+                    # Bind the current receiver now: the loop variable changes on the next port.
                     endpoint, _ = await loop.create_datagram_endpoint(
-                        lambda: receiver, local_addr=(local, port),
+                        lambda bound=receiver: bound, local_addr=(local, port),
                     )
                     listeners.append((endpoint, receiver))
             LOGGER.info("JieLi CTP connected on TCP %d, listening for video on UDP %d and %d",
